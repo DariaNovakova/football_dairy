@@ -62,7 +62,8 @@ activity(
   contains_goalkeeping bool, -- 28. 11.: část v brance
   surface NULL, weather NULL, conditions_note NULL,
   rpe_label NULL ('Somewhat hard'), rpe_cr10 NULL (0–10),
-  note, created_at, import_batch_id NULL)
+  source_note NULL,         -- odkud data jsou, dokud není importér (krok 3)
+  note, created_at, import_batch_id NULL)  -- import_batch_id přibude v kroku 3
 ```
 
 ### Metriky

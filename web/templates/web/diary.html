@@ -1,0 +1,88 @@
+{% extends "web/base.html" %}
+{% load diary_format %}
+{% block title %}Deník · {{ app_name }}{% endblock %}
+{% block content %}
+{% with ov=overview p=overview.player %}
+<header class="header">
+  <h1>{{ p.first_name }} {{ p.last_name }} <span class="muted">#{{ p.jersey_number }}</span></h1>
+  <p class="muted">
+    {% if football_club %}{{ football_club.club }} {{ football_club.team_category }} · {{ football_club.competition }} · {% endif %}{{ p.note }}{% if athletics_club %} · Atletika: {{ athletics_club.club }}{% endif %}
+  </p>
+</header>
+
+<section class="kpis">
+  {% include "web/_kpi_card.html" with icon="web/icons/speed.svg" value=ov.top_speed.value|metric_value:"top_speed" suffix="top_speed"|metric_unit label="top_speed"|metric_name sub=ov.top_speed.activity %}
+  {% with lf=ov.left_foot_series|last %}
+    {% include "web/_kpi_card.html" with icon="web/icons/feet.svg" value=lf.value|metric_value:"touch_pct_left" suffix="touch_pct_left"|metric_unit label="touch_pct_left"|metric_name sub=lf.activity %}
+  {% endwith %}
+  <div class="kpi">
+    <div class="kpi__icon">{% include "web/icons/bolt.svg" %}</div>
+    <div class="kpi__split">
+      <div><div class="kpi__value num">{{ ov.kicking_power_left.value|metric_value:"kicking_power_left" }}</div><div class="kpi__sub">L · {{ ov.kicking_power_left.activity.date|date:"j. n." }}</div></div>
+      <div><div class="kpi__value num">{{ ov.kicking_power_right.value|metric_value:"kicking_power_right" }}</div><div class="kpi__sub">R · {{ ov.kicking_power_right.activity.date|date:"j. n." }}</div></div>
+    </div>
+    <div class="kpi__label">Kicking Power max · {{ "kicking_power_left"|metric_unit }}</div>
+    <div class="kpi__sub">Rychlost nohy, ne rychlost míče</div>
+  </div>
+  {% include "web/_kpi_card.html" with icon="web/icons/stopwatch.svg" value=ov.activity_count label=texts.KPI_ACTIVITIES %}
+  {% include "web/_kpi_card.html" with icon="web/icons/clock.svg" value=ov.total_minutes|num suffix="min" label=texts.KPI_MINUTES %}
+  {% include "web/_kpi_card.html" with icon="web/icons/route.svg" value=ov.total_distance_km|metric_value:"total_distance" suffix="total_distance"|metric_unit label=texts.KPI_DISTANCE_TOTAL %}
+</section>
+<p class="note muted">{{ texts.DIARY_NOTE }}</p>
+
+<section class="grid2">
+  <div class="card">
+    <h2>{{ texts.LEFT_FOOT_TITLE }} <span class="muted">· {{ "touch_pct_left"|metric_name }}</span></h2>
+    <ul class="list">
+      {% for point in ov.left_foot_series %}
+        <li>
+          <div class="row">
+            <span>{{ point.activity.date|date:"j. n. Y" }} <span class="chip" style="background: {{ activity_type_colors|get_item:point.activity.activity_type }}">{{ point.activity.get_activity_type_display }}</span></span>
+            <strong class="num">{{ point.value|metric_value:"touch_pct_left" }} %</strong>
+          </div>
+          <div class="bar"><div class="bar__fill" style="width: {{ point.value|num }}%"></div></div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Kontext sezon</h2>
+    <ul class="list">
+      {% for s in season_summaries %}
+        <li>
+          <div><strong>{{ s.season }} · {{ s.club_period.club }}</strong> <span class="muted">({{ s.club_period.get_match_format_display }}, {{ s.club_period.competition }})</span></div>
+          <div class="num">Zápasy {{ s.matches }} · minuty {{ s.minutes|num }} · góly {{ s.goals }}</div>
+          <div class="muted note">{{ s.source }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="note muted">Jiná soutěž, velikost hřiště a počet hráčů: čísla sezon nejsou přímo srovnatelná.</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2>{{ texts.TIMELINE_TITLE }}</h2>
+  <ol class="list">
+    {% for entry in ov.timeline %}
+      {% with a=entry.activity %}
+      <li class="card entry">
+        <div class="entry__head">
+          <strong>{{ a.date|date:"l j. n. Y" }}</strong>
+          <span class="chip" style="background: {{ activity_type_colors|get_item:a.activity_type }}">{{ a.get_activity_type_display }}</span>
+          {% if a.sub_type %}<span class="muted">{{ a.sub_type }}</span>{% endif %}
+          <span class="muted">· {{ a.duration_min }} min{% if a.rpe_label %} · {{ a.rpe_label }}{% endif %}{% if a.report_position %} · {{ a.report_position }}{% endif %}</span>
+        </div>
+        <dl class="entry__metrics">
+          {% for code, value in entry.highlights %}
+            <div><dt>{{ code|metric_name }}</dt><dd class="num">{{ value|metric_value:code }} {{ code|metric_unit }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% if a.note %}<p>{{ a.note }}</p>{% endif %}
+        {% if a.source_note %}<p class="source muted">Zdroj: {{ a.source_note }}</p>{% endif %}
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ol>
+</section>
+{% endwith %}
+{% endblock %}

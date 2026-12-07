@@ -1,5 +1,5 @@
 # ARCH — Football Diary (`football_dairy`)
-> Aktualizováno: 7. 12. 2026 po: první návrh architektury (čeká na „ok“ od Dari)
+> Aktualizováno: 7. 12. 2026 po: krok 1 (kostra, core, metrics, Deník)
 > Agent: přečti před jakoukoli úpravou. Po úpravě aktualizuj.
 
 ## Co to je
@@ -11,15 +11,19 @@ Responzivní web (desktop i mobil). Uživatelé: rodič a hráč (dva účty, hr
 ## Stack (rozhodnutí Dari, 7. 12. 2026: PostgreSQL + Python + webový dashboard)
 - **PostgreSQL 16** – jediná databáze, schéma `football_dairy`, tabulky v snake_case.
 - **Python 3.12 + Django 5** – ORM a migrace, přihlášení, admin jako záložní editor dat a oprav.
-- **HTMX + Alpine.js + Tailwind** – webové rozhraní bez samostatné SPA (méně pohyblivých částí).
+- **Django šablony + vlastní CSS** (`web/static/web/diary.css`, bez build kroku a bez CDN); HTMX + Alpine.js přibudou s formuláři v kroku 2.
 - **Apache ECharts** – grafy (časové řady, porovnání, radar jen pro vlastní historii).
 - **pdfplumber** – čtení PDF Activity Reportů Playermakeru. **Tesseract OCR** – screenshoty (záloha).
 - **Docker Compose** – zatím jen lokální běh na počítači Dari (db + web). Server později, pokud bude potřeba.
 - Testy: pytest + pytest-django.
 
+## Stav
+Hotovo: krok 1 (shared, core, metrics, analytics/overview, web/Deník). Ostatní moduly jsou zatím jen v návrhu.
+
 ## Mapa složek
 ```
 football_dairy/
+  config/            nastavení Django, URL, schéma DB
   shared/            konstanty, číselníky (typy aktivit, pozice), katalog metrik, jednotky, barvy, texty UI
   core/              hráč, kluby a období, sezony, aktivity (společný „řádek deníku“)
   metrics/           definice metrik + naměřené hodnoty + historie oprav
@@ -76,11 +80,13 @@ graph TD
 |---|---|
 | Typy aktivit, pozice, kategorie video analýzy | `shared/enums.py` |
 | Katalog metrik Playermakeru (původní název, jednotka, kategorie, strana nohy) | `shared/metric_catalog.py` → seed do `metric_definition` |
-| Pravidla srovnatelnosti aktivit | `shared/comparability.py` |
+| Pravidla srovnatelnosti aktivit | `shared/comparability.py` (krok 4) |
 | Převod RPE štítků Playermakeru na CR-10 | `shared/rpe.py` |
-| Barvy a design tokeny | `shared/design_tokens.py` + `web/static/tokens.css` (generováno) |
+| Barvy a design tokeny | `shared/design_tokens.py` → CSS proměnné přes `web/context_processors.py` |
 | Texty UI (čeština) | `shared/texts.py` |
-| Atletické disciplíny a jednotky (čas/délka, nižší/vyšší = lepší) | `shared/athletics_disciplines.py` |
+| Atletické disciplíny a jednotky (čas/délka, nižší/vyšší = lepší) | `shared/athletics_disciplines.py` (krok 7) |
+| Baseline data (profil, 26. a 28. 11. 2026) | `metrics/seed/baseline.py` (nahrává `manage.py seed_baseline`) |
+| Schéma DB `football_dairy` | `config/settings.py` `DB_SCHEMA` + `config/db_schema.py` |
 
 ## Jak přidat nové
 - Nová metrika Playermakeru → řádek v `shared/metric_catalog.py` + migrace seedu. Žádná nová kolona v DB.
@@ -100,11 +106,12 @@ graph TD
 ## Strážci
 | Kontrola | Co chytá | Jak spustit |
 |---|---|---|
-| jscpd | duplicitní kód mezi moduly | `make guard-dup` |
-| `scripts/check_shared.py` | druhou kopii číselníku / katalogu mimo `shared/` | `make guard-shared` |
+| pylint duplicate-code | duplicitní kód mezi moduly (8+ řádků) | `make guard-dup` |
+| `scripts/check_shared.py` | název metriky nebo barvu (hex) mimo `shared/` | `make guard-shared` |
 | `scripts/check_length.py` | soubor nad 300 řádků | `make guard-len` |
 | pytest | test každého modulu, vč. importu baseline PDF | `make test` |
 | `make guard` | všechno výše, zastaví nasazení | `make guard` |
 
 ## Deník změn
+### 7. 12. 2026 — krok 1: Docker Compose + Postgres (schéma football_dairy), Django, shared/, core, metrics, seed baseline, stránka Deník, strážci, 20 testů
 ### 7. 12. 2026 — první návrh architektury, datového modelu, UX a plánu (bez kódu)

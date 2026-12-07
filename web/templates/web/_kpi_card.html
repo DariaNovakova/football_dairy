@@ -1,0 +1,6 @@
+<div class="kpi">
+  <div class="kpi__icon">{% include icon %}</div>
+  <div class="kpi__value num">{{ value }}{% if suffix %} <span class="kpi__suffix">{{ suffix }}</span>{% endif %}</div>
+  <div class="kpi__label">{{ label }}</div>
+  {% if sub %}<div class="kpi__sub">{{ sub }}</div>{% endif %}
+</div>
