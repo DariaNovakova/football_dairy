@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}
+{% load diary_format %}
+{% block title %}Aktivity · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Aktivity</h1>
+  {% if can_manage %}<a class="btn" href="{% url 'activity_new' %}">+ Nová aktivita</a>{% endif %}
+</div>
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Datum</th><th>Typ</th><th class="hide-sm">Typ v reportu</th><th>Délka</th><th class="hide-sm">Náročnost</th><th class="hide-sm">Metrik</th></tr></thead>
+    <tbody>
+      {% for a in activities %}
+        <tr>
+          <td><a href="{% url 'activity_detail' a.pk %}">{{ a.date|date:"j. n. Y" }}</a></td>
+          <td><span class="chip" style="background: {{ activity_type_colors|get_item:a.activity_type }}">{{ a.get_activity_type_display }}</span>{% if a.contains_goalkeeping %} <span class="muted">· brána</span>{% endif %}</td>
+          <td class="hide-sm">{{ a.sub_type }}</td>
+          <td class="num">{{ a.duration_min }} min</td>
+          <td class="hide-sm">{{ a.rpe_label }}</td>
+          <td class="hide-sm num">{{ a.metrics.all|length }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Zatím žádné aktivity.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

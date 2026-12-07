@@ -23,7 +23,7 @@ run:
 test:
 	$(PY) -m pytest -q
 guard-dup:
-	$(PY) -m pylint --disable=all --enable=duplicate-code --min-similarity-lines=8 \
+	$(PY) -m pylint --disable=all --enable=duplicate-code --min-similarity-lines=8 --ignore=migrations \
 		config shared core metrics analytics web
 guard-shared:
 	$(PY) scripts/check_shared.py

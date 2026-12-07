@@ -8,17 +8,27 @@
   <link rel="stylesheet" href="{% static 'web/diary.css' %}">
 </head>
 <body>
+{% block body %}
   <div class="layout">
     <nav class="nav">
       <div class="nav__brand">{{ app_name }}</div>
       <div class="nav__tagline">{{ app_tagline }}</div>
       <ul>
-        {% for key, label, ready in nav_items %}
-          <li>{% if ready %}<a href="/" class="{% if active_nav == key %}active{% endif %}">{{ label }}</a>{% else %}<span title="Připravujeme">{{ label }}</span>{% endif %}</li>
+        {% for key, label, url_name in nav_items %}
+          <li>{% if url_name %}<a href="{% url url_name %}" class="{% if active_nav == key %}active{% endif %}">{{ label }}</a>{% else %}<span title="Připravujeme">{{ label }}</span>{% endif %}</li>
         {% endfor %}
       </ul>
+      {% if user.is_authenticated %}
+        <form class="nav__user" method="post" action="{% url 'logout' %}">{% csrf_token %}
+          {{ user.get_username }}{% if user_role == "parent" %} · rodič{% elif user_role == "player" %} · hráč{% endif %} · <button type="submit">Odhlásit</button>
+        </form>
+      {% endif %}
     </nav>
-    <main class="main">{% block content %}{% endblock %}</main>
+    <main class="main">
+      {% if messages %}<ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
   </div>
+{% endblock %}
 </body>
 </html>

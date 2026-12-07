@@ -45,14 +45,16 @@ class ActivityMetric(models.Model):
 
 
 class MetricCorrection(models.Model):
-    activity_metric = models.ForeignKey(
-        ActivityMetric, on_delete=models.CASCADE, related_name="corrections"
-    )
-    old_value_num = models.DecimalField(max_digits=10, decimal_places=3)
-    new_value_num = models.DecimalField(max_digits=10, decimal_places=3)
+    activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name="corrections")
+    metric = models.ForeignKey(MetricDefinition, on_delete=models.PROTECT, db_column="metric_code")
+    old_value_num = models.DecimalField(max_digits=10, decimal_places=3, null=True)
+    new_value_num = models.DecimalField(max_digits=10, decimal_places=3, null=True)  # None = smazáno
+    old_value_raw = models.CharField(max_length=60, blank=True)
+    new_value_raw = models.CharField(max_length=60, blank=True)
     reason = models.CharField(max_length=300)
     corrected_by = models.CharField(max_length=80, blank=True)
     corrected_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "metric_correction"
+        ordering = ["-corrected_at"]

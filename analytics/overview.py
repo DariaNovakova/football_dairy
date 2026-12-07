@@ -1,10 +1,12 @@
 """Výpočty pro stránku Deník. Jen čte, nic nezapisuje."""
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 
 from django.db.models import Sum
 
 from core.models import Activity, Player
+from development.models import JournalEntry
 from metrics.models import ActivityMetric
 
 
@@ -20,8 +22,12 @@ TIMELINE_HIGHLIGHTS = ("ball_touches", "touch_pct_left", "total_distance", "top_
 
 @dataclass(frozen=True)
 class TimelineEntry:
-    activity: Activity
-    highlights: list[tuple[str, Decimal]]
+    """Položka časové osy: aktivita s vybranými metrikami, nebo deníkový zápis."""
+
+    date: date
+    activity: Activity | None = None
+    journal: JournalEntry | None = None
+    highlights: list[tuple[str, Decimal]] = field(default_factory=list)
 
 
 @dataclass
@@ -60,7 +66,16 @@ def _series(player: Player, code: str) -> list[MetricPoint]:
 def _timeline_entry(activity: Activity) -> TimelineEntry:
     values = {m.metric_id: m.value_num for m in activity.metrics.all()}
     highlights = [(code, values[code]) for code in TIMELINE_HIGHLIGHTS if code in values]
-    return TimelineEntry(activity, highlights)
+    return TimelineEntry(activity.date, activity=activity, highlights=highlights)
+
+
+def build_timeline(player: Player, recent: list[Activity], size: int) -> list[TimelineEntry]:
+    entries = [_timeline_entry(a) for a in recent]
+    journals = JournalEntry.objects.filter(player=player).select_related("activity")[:size]
+    entries += [TimelineEntry(j.date, journal=j) for j in journals]
+    # Stejný den: zápis až za aktivitou (časová osa je sestupně).
+    entries.sort(key=lambda e: (e.date, e.activity is not None), reverse=True)
+    return entries[:size]
 
 
 def build_overview(player: Player, timeline_size: int = 10) -> Overview:
@@ -69,7 +84,7 @@ def build_overview(player: Player, timeline_size: int = 10) -> Overview:
         activity__player=player, metric_id="total_distance"
     ).aggregate(total=Sum("value_num"))["total"]
     recent = list(activities.prefetch_related("metrics")[:timeline_size])
-    timeline = [_timeline_entry(a) for a in recent]
+    timeline = build_timeline(player, recent, timeline_size)
     return Overview(
         player=player,
         activity_count=activities.count(),

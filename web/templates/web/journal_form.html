@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{% block title %}Nový zápis · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px">Nový zápis do deníku</h1>
+<form method="post" class="card">{% csrf_token %}
+  <div class="form-grid">
+    {% include "web/_field.html" with field=form.date %}
+    {% include "web/_field.html" with field=form.activity %}
+    {% include "web/_field.html" with field=form.text wide=True %}
+  </div>
+  <p class="muted note">Co se povedlo, co bylo těžké, co chceš zkusit příště. Deník je pro vývoj, ne pro známkování.</p>
+  <div class="actions"><button class="btn" type="submit">Uložit zápis</button><a class="btn btn--ghost" href="{% url 'diary' %}">Zrušit</a></div>
+</form>
+{% endblock %}

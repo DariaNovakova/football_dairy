@@ -1,0 +1,57 @@
+{% extends "web/base.html" %}
+{% load diary_format %}
+{% block title %}{{ activity }} · {{ app_name }}{% endblock %}
+{% block content %}
+{% with a=activity %}
+<div class="page-head">
+  <div>
+    <h1>{{ a.date|date:"l j. n. Y" }}</h1>
+    <div class="entry__head" style="margin-top:6px">
+      <span class="chip" style="background: {{ activity_type_colors|get_item:a.activity_type }}">{{ a.get_activity_type_display }}</span>
+      {% if a.sub_type %}<span class="muted">{{ a.sub_type }}</span>{% endif %}
+      <span class="muted">· {{ a.duration_min }} min{% if a.rpe_label %} · {{ a.rpe_label }}{% if a.rpe_cr10 %} (CR-10: {{ a.rpe_cr10 }}){% endif %}{% endif %}{% if a.report_position %} · {{ a.report_position }}{% endif %}{% if a.contains_goalkeeping %} · část v brance{% endif %}</span>
+    </div>
+  </div>
+  <div class="actions" style="margin:0">
+    {% if can_manage %}<a class="btn" href="{% url 'activity_edit' a.pk %}">Upravit / opravit</a>{% endif %}
+    <a class="btn btn--ghost" href="{% url 'journal_new' %}?activity={{ a.pk }}">+ Zápis k aktivitě</a>
+  </div>
+</div>
+{% if a.note or a.source_note or a.conditions_note %}
+  <div class="card" style="margin-bottom:16px">
+    {% if a.note %}<p style="margin:0">{{ a.note }}</p>{% endif %}
+    {% if a.conditions_note or a.surface or a.weather %}<p class="muted note">Podmínky: {{ a.surface }} {{ a.weather }} {{ a.conditions_note }}</p>{% endif %}
+    {% if a.source_note %}<p class="muted note">Zdroj: {{ a.source_note }}</p>{% endif %}
+  </div>
+{% endif %}
+<div class="grid2" style="margin-top:0">
+  {% for label, rows in groups %}
+    <div class="card">
+      <h2>{{ label }}</h2>
+      <table class="table">
+        {% for spec, m in rows %}
+          <tr title="{{ spec.definition }}"><td>{{ spec.original_name }}</td><td class="num" style="text-align:right"><strong>{{ m.value_num|metric_value:spec.code }}</strong> {{ spec.code|metric_unit }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% empty %}
+    <div class="card muted">K aktivitě nejsou uložené žádné metriky.</div>
+  {% endfor %}
+</div>
+{% if journal %}
+  <section class="section"><h2>Zápisy</h2>
+    <ol class="list">{% for j in journal %}<li class="card journal"><strong>{{ j.get_author_role_display }}</strong> <span class="muted">· {{ j.date|date:"j. n. Y" }}</span><p>{{ j.text|linebreaksbr }}</p></li>{% endfor %}</ol>
+  </section>
+{% endif %}
+{% if corrections %}
+  <section class="section card"><h2>{{ texts.CORRECTIONS_TITLE }}</h2>
+    <table class="table">
+      <thead><tr><th>Kdy</th><th>Metrika</th><th>Původně</th><th>Nově</th><th class="hide-sm">Důvod</th><th class="hide-sm">Kdo</th></tr></thead>
+      {% for c in corrections %}
+        <tr><td>{{ c.corrected_at|date:"j. n. Y H:i" }}</td><td>{{ c.metric.original_name }}</td><td>{{ c.old_value_raw|default:"—" }}</td><td>{{ c.new_value_raw|default:"smazáno" }}</td><td class="hide-sm">{{ c.reason }}</td><td class="hide-sm">{{ c.corrected_by }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+{% endif %}
+{% endwith %}
+{% endblock %}
