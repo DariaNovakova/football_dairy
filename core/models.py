@@ -1,7 +1,8 @@
 """Páteř deníku: hráč, kontext klubu a sezony, aktivity."""
+from django.conf import settings
 from django.db import models
 
-from shared.enums import ActivityType, Foot, MatchFormat, Sport
+from shared.enums import ActivityType, Foot, MatchFormat, Role, Sport
 
 
 class Player(models.Model):
@@ -102,3 +103,19 @@ class Activity(models.Model):
 
     def __str__(self):
         return f"{self.date:%d. %m. %Y} – {self.get_activity_type_display()}"
+
+
+class PlayerAccess(models.Model):
+    """Kdo smí do deníku: rodič spravuje data, hráč čte vše a píše vlastní zápisy."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="player_access"
+    )
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="accesses")
+    role = models.CharField(max_length=16, choices=Role.choices)
+
+    class Meta:
+        db_table = "player_access"
+
+    def __str__(self):
+        return f"{self.user} – {self.get_role_display()}"

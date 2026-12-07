@@ -1,5 +1,5 @@
 # ARCH — Football Diary (`football_dairy`)
-> Aktualizováno: 7. 12. 2026 po: krok 1 (kostra, core, metrics, Deník)
+> Aktualizováno: 7. 12. 2026 po: krok 2 (přihlášení, ruční zadání, opravy, deníkové zápisy)
 > Agent: přečti před jakoukoli úpravou. Po úpravě aktualizuj.
 
 ## Co to je
@@ -18,7 +18,9 @@ Responzivní web (desktop i mobil). Uživatelé: rodič a hráč (dva účty, hr
 - Testy: pytest + pytest-django.
 
 ## Stav
-Hotovo: krok 1 (shared, core, metrics, analytics/overview, web/Deník). Ostatní moduly jsou zatím jen v návrhu.
+Hotovo: krok 1 (shared, core, metrics, analytics/overview, web/Deník) a krok 2 (role a přihlášení, ruční zadání a opravy s auditem, development/zápisy). Ostatní moduly jsou zatím jen v návrhu.
+
+Přístup: vše za přihlášením (`LoginRequiredMiddleware`). Rodič (`PlayerAccess.role=parent`) spravuje data; hráč čte vše a píše vlastní zápisy. Účty: `manage.py create_account <jméno> --role parent|player`.
 
 ## Mapa složek
 ```
@@ -43,8 +45,8 @@ football_dairy/
 | Modul | Dělá | Vstup | Výstup |
 |---|---|---|---|
 | shared | jeden zdroj číselníků a katalogu metrik | – | enumy, `METRIC_CATALOG`, jednotky, barvy |
-| core | aktivity jako páteř deníku | formuláře, importer | `Activity` + kontext (typ, délka, podmínky, zdroj, poznámka) |
-| metrics | hodnoty metrik s původním názvem a jednotkou | importer, ruční zadání | `ActivityMetric`, audit oprav |
+| core | aktivity jako páteř deníku, role | formuláře, importer | `Activity` + kontext; `PlayerAccess`, `core/access.py` (role, `parent_required`) |
+| metrics | hodnoty metrik s původním názvem a jednotkou | importer, ruční zadání (`metrics/forms.py`) | `ActivityMetric`; `metrics/services.py` (diff, validace jednotky, `MetricCorrection` audit) |
 | importer | rozpoznání zdroje, extrakce, kontrola duplicit, revize | soubor / formulář | `ImportBatch` (stav draft→reviewed→committed) |
 | analytics | výpočty bez zápisu do DB | dotazy na core/metrics/load/athletics | řady pro grafy, porovnání s příznakem srovnatelnosti |
 | matches | zápasový kontext k aktivitě typu Match | formulář, video anotace | `Match`, `MatchPositionSpell`, `MatchStat` |
@@ -52,7 +54,7 @@ football_dairy/
 | intelligence | ruční hodnocení dovedností, které senzor neměří | formulář, odkazy na anotace | `FIAssessment`, `FIRating` |
 | athletics | atletické výsledky a PB | formulář | `AthleticsResult`, pohled na PB |
 | load | zátěž a regenerace | wellness formulář, aktivity | týdenní přehled, upozornění (nikdy doporučení k zátěži) |
-| development | cíle a deník | formulář | `Goal`, `JournalEntry` |
+| development | deník (cíle v kroku 10) | formulář | `JournalEntry` (autor + role, volitelně k aktivitě) |
 | web | zobrazení | služby modulů | HTML stránky |
 
 ## Vazby
@@ -63,7 +65,7 @@ graph TD
   web --> core & matches & video & intelligence & athletics & load & development
   importer --> core
   importer --> metrics
-  analytics --> core & metrics & load & athletics & matches
+  analytics --> core & metrics & development & load & athletics & matches
   metrics --> core
   matches --> core
   video --> matches
@@ -78,7 +80,7 @@ graph TD
 ## Jedna pravda
 | Co | Kde žije |
 |---|---|
-| Typy aktivit, pozice, kategorie video analýzy | `shared/enums.py` |
+| Typy aktivit, pozice, role, kategorie video analýzy | `shared/enums.py` |
 | Katalog metrik Playermakeru (původní název, jednotka, kategorie, strana nohy) | `shared/metric_catalog.py` → seed do `metric_definition` |
 | Pravidla srovnatelnosti aktivit | `shared/comparability.py` (krok 4) |
 | Převod RPE štítků Playermakeru na CR-10 | `shared/rpe.py` |
@@ -95,7 +97,8 @@ graph TD
 - Hodnota potřebná pro dva moduly → `shared/`.
 
 ## Zakázáno (a proč)
-- Přepsat původní hodnotu importu bez auditu — ztratí se, co reálně řekl zdroj.
+- Přepsat nebo smazat uloženou hodnotu bez auditu (vždy přes `metrics/services.apply_changes`) — ztratí se, co reálně řekl zdroj.
+- Převádět jednotky při zadání (7100 m do km) — formulář jinou jednotku odmítne, uživatel přepíše ze zdroje.
 - Přejmenovat metriku Playermakeru nebo měnit jednotku — Kicking Power by se začal plést s rychlostí míče.
 - Srovnávat aktivity různých typů bez viditelného upozornění — Friendly Play s brankou ≠ týmový trénink.
 - Automaticky vyvozovat fotbalové myšlení z dotyků, kroků nebo běhu — senzor to neměří.
@@ -113,5 +116,6 @@ graph TD
 | `make guard` | všechno výše, zastaví nasazení | `make guard` |
 
 ## Deník změn
+### 7. 12. 2026 — krok 2: přihlášení a role, ruční zadání aktivit a metrik (česká čárka, kontrola jednotky), opravy s povinným důvodem a historií, seznam a detail aktivit, deníkové zápisy na časové ose; 28 testů
 ### 7. 12. 2026 — krok 1: Docker Compose + Postgres (schéma football_dairy), Django, shared/, core, metrics, seed baseline, stránka Deník, strážci, 20 testů
 ### 7. 12. 2026 — první návrh architektury, datového modelu, UX a plánu (bez kódu)

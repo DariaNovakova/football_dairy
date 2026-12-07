@@ -9,6 +9,13 @@ open http://localhost:8000
 make down
 ```
 
+## Účty (rodič a hráč)
+```bash
+docker compose exec web python manage.py create_account rodic --role parent
+docker compose exec web python manage.py create_account sebastian --role player
+```
+Heslo se zadá interaktivně. Bez Dockeru stejně přes `python manage.py create_account …`.
+
 ## Spuštění bez Dockeru
 ```bash
 python -m venv venv && . venv/bin/activate

@@ -47,3 +47,9 @@ class Position(models.TextChoices):
 class SourceSystem(models.TextChoices):
     PLAYERMAKER = "playermaker", "Playermaker"
     MANUAL = "manual", "Ruční zadání"
+
+
+class Role(models.TextChoices):
+    PARENT = "parent", "Rodič"
+    PLAYER = "player", "Hráč"
+    COACH = "coach", "Trenér"

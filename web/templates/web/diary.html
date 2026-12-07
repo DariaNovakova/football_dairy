@@ -9,6 +9,10 @@
     {% if football_club %}{{ football_club.club }} {{ football_club.team_category }} · {{ football_club.competition }} · {% endif %}{{ p.note }}{% if athletics_club %} · Atletika: {{ athletics_club.club }}{% endif %}
   </p>
 </header>
+<div class="actions">
+  {% if can_manage %}<a class="btn" href="{% url 'activity_new' %}">+ Aktivita</a>{% endif %}
+  <a class="btn btn--ghost" href="{% url 'journal_new' %}">+ Zápis do deníku</a>
+</div>
 
 <section class="kpis">
   {% include "web/_kpi_card.html" with icon="web/icons/speed.svg" value=ov.top_speed.value|metric_value:"top_speed" suffix="top_speed"|metric_unit label="top_speed"|metric_name sub=ov.top_speed.activity %}
@@ -64,10 +68,21 @@
   <h2>{{ texts.TIMELINE_TITLE }}</h2>
   <ol class="list">
     {% for entry in ov.timeline %}
+      {% if entry.journal %}
+      {% with j=entry.journal %}
+      <li class="card entry journal">
+        <div class="entry__head">
+          <strong>{{ j.date|date:"l j. n. Y" }}</strong>
+          <span class="muted">Zápis · {{ j.get_author_role_display }}{% if j.activity %} · k aktivitě <a href="{% url 'activity_detail' j.activity.pk %}">{{ j.activity }}</a>{% endif %}</span>
+        </div>
+        <p>{{ j.text|linebreaksbr }}</p>
+      </li>
+      {% endwith %}
+      {% else %}
       {% with a=entry.activity %}
       <li class="card entry">
         <div class="entry__head">
-          <strong>{{ a.date|date:"l j. n. Y" }}</strong>
+          <a href="{% url 'activity_detail' a.pk %}"><strong>{{ a.date|date:"l j. n. Y" }}</strong></a>
           <span class="chip" style="background: {{ activity_type_colors|get_item:a.activity_type }}">{{ a.get_activity_type_display }}</span>
           {% if a.sub_type %}<span class="muted">{{ a.sub_type }}</span>{% endif %}
           <span class="muted">· {{ a.duration_min }} min{% if a.rpe_label %} · {{ a.rpe_label }}{% endif %}{% if a.report_position %} · {{ a.report_position }}{% endif %}</span>
@@ -81,6 +96,7 @@
         {% if a.source_note %}<p class="source muted">Zdroj: {{ a.source_note }}</p>{% endif %}
       </li>
       {% endwith %}
+      {% endif %}
     {% endfor %}
   </ol>
 </section>

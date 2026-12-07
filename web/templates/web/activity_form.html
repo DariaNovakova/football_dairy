@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}
+{% block title %}{% if is_new %}Nová aktivita{% else %}Upravit aktivitu{% endif %} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if is_new %}Nová aktivita{% else %}Upravit: {{ activity }}{% endif %}</h1>
+</div>
+<form method="post" class="card">{% csrf_token %}
+  <fieldset>
+    <legend>Aktivita</legend>
+    <div class="form-grid">
+      {% for field in form %}
+        {% if field.name == "note" %}{% include "web/_field.html" with wide=True %}{% else %}{% include "web/_field.html" %}{% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+  <p class="muted note">Hodnoty piš tak, jak jsou v Playermakeru (desetinná čárka, jednotku můžeš vynechat). Prázdné pole = metrika nebyla změřena.</p>
+  {% for label, fields in metric_form.groups %}
+    <fieldset>
+      <legend>{{ label }}</legend>
+      <div class="metric-grid">{% for field in fields %}{% include "web/_field.html" %}{% endfor %}</div>
+    </fieldset>
+  {% endfor %}
+  {% if not is_new %}
+    <fieldset><div class="form-grid">{% include "web/_field.html" with field=metric_form.reason wide=True %}</div></fieldset>
+  {% endif %}
+  <div class="actions">
+    <button class="btn" type="submit">Uložit</button>
+    <a class="btn btn--ghost" href="{% if activity %}{% url 'activity_detail' activity.pk %}{% else %}{% url 'activity_list' %}{% endif %}">Zrušit</a>
+  </div>
+</form>
+{% endblock %}

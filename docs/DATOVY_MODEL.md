@@ -73,7 +73,8 @@ metric_definition(code PK, source_system['playermaker'], original_name, unit, ca
                   definition_text, definition_url, display_order)
 activity_metric(id, activity_id, metric_code, value_num, value_raw, unit_raw,
                 is_derived bool, derivation_note, import_batch_id, UNIQUE(activity_id, metric_code))
-metric_correction(id, activity_metric_id, old_value_num, new_value_num, reason, corrected_at, by_user)
+metric_correction(id, activity_id, metric_code, old_value_num NULL, old_value_raw, new_value_num NULL, new_value_raw,
+                  reason, corrected_by, corrected_at)  -- vázané na aktivitu, aby audit přežil i smazání hodnoty
 ```
 Katalog (výchozí): `ball_touches`, `touches_left`, `touches_right`, `touch_pct_left`, `touch_pct_right`,
 `releases`, `releases_left`, `releases_right`, `kicking_power_left`, `kicking_power_right`,
@@ -141,10 +142,10 @@ pain_note(id, player_id, date_from, date_to NULL, body_area, description, consul
 ### Rozvoj a deník
 ```sql
 goal(id, player_id, area, title, description, start_date, review_date, status, linked_metric_code NULL)
-journal_entry(id, player_id, date, author['parent'|'sebastian'|'coach'], activity_id NULL, text, highlight bool)
+journal_entry(id, player_id, date, author_id → auth_user, author_role, activity_id NULL, text, created_at)
 ```
 
 ### Uživatelé
 ```sql
-app_user(id, username, role['parent'|'player'], player_id)  -- Django auth; hráč: čtení všeho + vlastní journal_entry a wellness; rodič: vše
+player_access(id, user_id → auth_user, player_id, role['parent'|'player'|'coach'])  -- hráč: čtení všeho + vlastní journal_entry (a wellness); rodič: vše
 ```
