@@ -1,0 +1,12 @@
+# CLAUDE.md — pravidla projektu Football Diary (`football_dairy`)
+- Před prací přečti `ARCH.md` a skill `pered-pravkoy`.
+- Nová funkce = nový modul nebo rozšíření vlastního modulu, ne dopisování do cizího souboru.
+- Po úpravě spusť `make guard` a aktualizuj `ARCH.md` (mapa, vazby, deník).
+- Rozhodnutí Dari zapisuj doslovně s datem do `ROZHODNUTI.md`.
+- UI česky. Kód, názvy tabulek a proměnných anglicky (dokud Dari neřekne jinak).
+- Názvy metrik Playermakeru a jednotky nikdy neměň. Kicking Power ≠ rychlost míče.
+- Aplikace je deník, ne hodnocení: žádné souhrnné skóre, žádná červená pro pokles, žádné srovnání s jinými hráči.
+- Nic jako lékařská diagnóza; při bolesti/vysoké zátěži žádné doporučení dalšího intenzivního tréninku.
+- Žádné automatické závěry o fotbalovém myšlení ze senzorových dat.
+- Neslibuj API/synchronizaci Playermakeru, dokud není potvrzená.
+- Kód až po „ok“ od Dari; po jednom modulu podle `PLAN.md`.
