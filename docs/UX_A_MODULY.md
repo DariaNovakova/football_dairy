@@ -81,7 +81,7 @@ Aplikace je **sportovní deník**, ne hodnoticí nástroj. Proto:
 | API | Jen balíček **Playermaker 2.0 Elite** | Až pokud Sebastian Elite má a Playermaker zpřístupní přístup; parser je připravený |
 | Excel | Jen přes **coaches dashboard** po domluvě s Playermakerem | Parser na CSV/XLSX doplníme, kdyby se dal získat |
 | CSV pro jednotlivce | Nápověda ho nezmiňuje | – |
-| **PDF Activity Report** | Ano: v aplikaci Playermaker 2.0 Settings → Privacy and sharing → až 3 e-maily; PDF přijde po nahrání každé session | **Hlavní cesta MVP** — parser PDF |
+| **PDF Activity Report** (Release v PDF není, potvrzeno Dari) | Ano: v aplikaci Playermaker 2.0 Settings → Privacy and sharing → až 3 e-maily; PDF přijde po nahrání každé session | **Hlavní cesta MVP** — parser PDF |
 | Screenshoty + OCR | Vždy možné | Záloha pro metriky, které v PDF nejsou |
 | Ruční zadání | Vždy možné | Záloha a opravy |
 

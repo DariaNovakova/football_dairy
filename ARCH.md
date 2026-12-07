@@ -14,7 +14,7 @@ Responzivní web (desktop i mobil). Uživatelé: rodič a hráč (dva účty, hr
 - **HTMX + Alpine.js + Tailwind** – webové rozhraní bez samostatné SPA (méně pohyblivých částí).
 - **Apache ECharts** – grafy (časové řady, porovnání, radar jen pro vlastní historii).
 - **pdfplumber** – čtení PDF Activity Reportů Playermakeru. **Tesseract OCR** – screenshoty (záloha).
-- **Docker Compose** – lokální běh (db + web). Nasazení na server později, pokud bude potřeba.
+- **Docker Compose** – zatím jen lokální běh na počítači Dari (db + web). Server později, pokud bude potřeba.
 - Testy: pytest + pytest-django.
 
 ## Mapa složek
